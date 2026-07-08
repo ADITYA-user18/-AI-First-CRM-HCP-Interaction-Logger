@@ -3,8 +3,11 @@
 An AI-powered, full-stack CRM module for pharmaceutical field representatives to log interactions with Healthcare Professionals (HCPs) through natural language — no manual form-filling required.
 
 > Built for the **AI-First CRM HCP Module** technical assignment.
+# Demo Page
+<img width="1918" height="908" alt="image" src="https://github.com/user-attachments/assets/3a33ff89-586b-41d9-9d54-16bcfdba1bb2" />
 
----
+
+
 
 ## 🎥 Demo
 
