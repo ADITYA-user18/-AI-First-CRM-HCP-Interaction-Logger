@@ -69,13 +69,37 @@ class AgentState(TypedDict):
 def classify_intent(message: str) -> str:
     msg = message.lower()
 
-    # Edit must come before log to handle "actually" / "mistake"
-    if any(t in msg for t in [
+    # CRM form field names — used to detect edit intent
+    field_keywords = [
+        "hcp name", "doctor name", "dr name", "name",
+        "specialty", "speciality", "location", "hospital", "clinic",
+        "date", "time", "product", "sentiment", "feeling",
+        "notes", "discussion", "summary", "outcomes",
+        "follow up date", "follow-up date", "brochure", "sample",
+        "interaction type", "meeting type", "attendee"
+    ]
+
+    # Edit — check BEFORE log
+    edit_triggers = [
         "change", "update", "correct", "mistake", "actually",
-        "edit", "modify", "wrong", "fix", "replace", "rename"
-    ]):
+        "edit", "modify", "wrong", "fix", "replace", "rename",
+        "set", "set the", "put", "make it", "make the",
+        "add the", "add hcp", "add name", "add doctor",
+    ]
+    if any(t in msg for t in edit_triggers):
         return "edit"
 
+    # Also treat as edit if message references a specific field name with a value
+    # e.g. "add the hcp name as Aditya", "name is Dr. John", "the specialty is Cardiology"
+    field_with_value_patterns = [
+        r"\b(name|specialty|location|sentiment|product|date|notes|summary|brochure|sample)\b.{0,15}(is|as|to|=|:|was)\b",
+        r"\b(add|set|put|make)\b.{0,20}\b(name|specialty|location|product|sentiment|date|notes)\b",
+    ]
+    for pattern in field_with_value_patterns:
+        if re.search(pattern, msg):
+            return "edit"
+
+    # Log — meeting description
     if any(t in msg for t in [
         "i met", "i visited", "i talked", "i spoke", "i had a meeting",
         "met with", "visited dr", "today i", "yesterday i",
@@ -85,6 +109,7 @@ def classify_intent(message: str) -> str:
     ]):
         return "log"
 
+    # Summarize
     if any(t in msg for t in [
         "summarize", "summary", "generate a report", "write a report",
         "create a summary", "create a report", "give me a summary",
@@ -92,6 +117,7 @@ def classify_intent(message: str) -> str:
     ]):
         return "summarize"
 
+    # Follow-up
     if any(t in msg for t in [
         "follow up", "follow-up", "followup", "next steps",
         "what should i do", "recommend", "plan my",
